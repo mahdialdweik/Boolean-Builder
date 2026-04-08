@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boolean Builder PRO | Advanced Sourcing Engine</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- React & ReactDOM (Global UMD Builds) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  
+  <!-- Babel Standalone -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Vanilla Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Custom Scrollbar for the output box */
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+    
+    /* Subtle pulsing animation for auto-save indicator */
+    @keyframes subtlePulse {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+    .animate-pulse-subtle { animation: subtlePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body>
+  <!-- React App Root -->
+  <div id="root"></div>
+
+  <!-- Main Application Logic -->
+  <script type="text/babel">
+    const { useState, useMemo, useEffect, useRef } = React;
+
+    // --- BULLETPROOF ICON WRAPPER ---
+    const LucideIcon = ({ name, className }) => {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (ref.current) {
+          ref.current.innerHTML = `<i data-lucide="${name}"></i>`;
+          window.lucide.createIcons({
+            root: ref.current,
+            attrs: { class: className }
+          });
+        }
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center"></span>;
+    };
+
+    // Mapped Icons
+    const Briefcase = (p) => <LucideIcon name="briefcase" {...p} />;
+    const MapPin = (p) => <LucideIcon name="map-pin" {...p} />;
+    const Code = (p) => <LucideIcon name="code" {...p} />;
+    const Target = (p) => <LucideIcon name="target" {...p} />;
+    const Building = (p) => <LucideIcon name="building" {...p} />;
+    const Ban = (p) => <LucideIcon name="ban" {...p} />;
+    const Globe = (p) => <LucideIcon name="globe" {...p} />;
+    const AlertTriangle = (p) => <LucideIcon name="triangle-alert" {...p} />;
+    const Copy = (p) => <LucideIcon name="copy" {...p} />;
+    const Search = (p) => <LucideIcon name="search" {...p} />;
+    const Check = (p) => <LucideIcon name="check" {...p} />;
+    const X = (p) => <LucideIcon name="x" {...p} />;
+    const FileText = (p) => <LucideIcon name="file-text" {...p} />;
+    const Cloud = (p) => <LucideIcon name="cloud" {...p} />;
+    const UserPlus = (p) => <LucideIcon name="user-plus" {...p} />;
+    const Plane = (p) => <LucideIcon name="plane" {...p} />;
+    const Contact = (p) => <LucideIcon name="contact" {...p} />;
+    const Clock = (p) => <LucideIcon name="clock" {...p} />;
+    const Trash2 = (p) => <LucideIcon name="trash-2" {...p} />;
+    const Users = (p) => <LucideIcon name="users" {...p} />;
+    const Network = (p) => <LucideIcon name="network" {...p} />;
+    const GraduationCap = (p) => <LucideIcon name="graduation-cap" {...p} />;
+    const MessageCircle = (p) => <LucideIcon name="message-circle" {...p} />;
+    const LibraryBig = (p) => <LucideIcon name="library-big" {...p} />;
+    const UserSearch = (p) => <LucideIcon name="user-search" {...p} />;
+    const Download = (p) => <LucideIcon name="download" {...p} />;
+    const Sparkles = (p) => <LucideIcon name="sparkles" {...p} />;
+    const Shield = (p) => <LucideIcon name="shield" {...p} />;
+    const Heart = (p) => <LucideIcon name="heart" {...p} />;
+    const CheckCircle2 = (p) => <LucideIcon name="check-circle-2" {...p} />;
+    const Stethoscope = (p) => <LucideIcon name="stethoscope" {...p} />;
+
+    // --- APP LOGIC ---
+    const THEMES = {
+      jobTitles: "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100",
+      locations: "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100",
+      companies: "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100",
+      schools: "bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100",
+      mustHaves: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100",
+      niceHaves: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100",
+      exclude: "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+    };
+
+    const EMPTY_TAGS = { jobTitles: [], locations: [], schools: [], mustHaves: [], niceHaves: [], companies: [], exclude: [] };
+    const EMPTY_MODIFIERS = { openToWork: false, relocation: false, contactInfo: false, meetTheTeam: false, orgCharts: false, diversity: false, clearance: false };
+    const EMPTY_HACKS = { currentCompany: false, minTenure: '', maxTenure: '', language: '', graduation: '' };
+
+    // Reusable Tag Input Component
+    const TagInput = ({ label, icon: Icon, operatorText, category, tags, setTags, placeholder, themeClasses, extraUI = null }) => {
+      const [inputValue, setInputValue] = useState('');
+      const [isFocused, setIsFocused] = useState(false);
+
+      const handleAdd = (val) => {
+        // Advanced: Support pasting comma separated values
+        const newTags = val.split(',').map(t => t.trim()).filter(t => t);
+        if (newTags.length > 0) {
+          setTags(prev => {
+            const categoryTags = [...prev[category]];
+            newTags.forEach(t => {
+              if (!categoryTags.includes(t)) categoryTags.push(t);
+            });
+            return { ...prev, [category]: categoryTags };
+          });
+        }
+      };
+
+      const handleKeyDown = (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          handleAdd(inputValue);
+          setInputValue('');
+        } else if (e.key === 'Backspace' && inputValue === '' && tags[category].length > 0) {
+          setTags(prev => ({ ...prev, [category]: prev[category].slice(0, -1) }));
+        }
+      };
+
+      const handleBlur = () => {
+        setIsFocused(false);
+        if (inputValue) { handleAdd(inputValue); setInputValue(''); }
+      };
+
+      const removeTag = (indexToRemove) => {
+        setTags(prev => ({ ...prev, [category]: prev[category].filter((_, index) => index !== indexToRemove) }));
+      };
+
+      const containerFocusClass = isFocused ? "border-blue-500 shadow-[0_0_0_4px_rgba(59,130,246,0.15)] bg-white" : "border-slate-200 hover:border-slate-300 bg-slate-50 hover:bg-white";
+
+      return (
+        <div className={`p-5 rounded-xl border-2 transition-all duration-200 h-full flex flex-col ${containerFocusClass}`}>
+          <div className="flex items-center justify-between mb-3">
+            <label className="text-[13px] font-bold text-slate-700 uppercase tracking-widest flex items-center gap-2">
+              <Icon className={`w-4 h-4 ${isFocused ? 'text-blue-500' : 'text-slate-400'}`} /> {label}
+            </label>
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md shadow-sm">
+              {operatorText}
+            </span>
+          </div>
+          
+          <div className="flex flex-wrap gap-2 mb-2 flex-grow">
+            {tags[category].map((tag, index) => (
+              <span key={index} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[13px] font-semibold border transition-colors shadow-sm ${themeClasses}`}>
+                {tag}
+                <button onClick={() => removeTag(index)} className="hover:bg-black/20 rounded-full p-0.5 transition-colors focus:outline-none">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            ))}
+          </div>
+
+          <div className={`flex items-end border-b-2 transition-colors duration-300 pt-2 ${isFocused ? "border-blue-500" : "border-slate-200"}`}>
+            <input 
+              type="text" value={inputValue} onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={handleKeyDown} onFocus={() => setIsFocused(true)} onBlur={handleBlur}
+              placeholder={tags[category].length > 0 ? "Type and press Enter..." : placeholder}
+              className="w-full bg-transparent border-none outline-none pb-2 text-[14px] font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-medium"
+            />
+          </div>
+          {extraUI && <div className="mt-3 pt-3 border-t border-slate-200/60">{extraUI}</div>}
+        </div>
+      );
+    };
+
+    // Syntax Highlighter for Output
+    const renderHighlightedString = (str) => {
+      if (!str) return null;
+      const regex = /(AND|OR|NOT|-inurl:|-intitle:|-site:|site:|intitle:|inurl:|filetype:|title:|company:|school:|current)/g;
+      const parts = str.split(regex);
+      
+      return parts.map((part, i) => {
+        if (/^(AND|OR|NOT)$/.test(part)) return <strong key={i} className="text-blue-400 drop-shadow-sm">{part}</strong>;
+        if (/^(site:|intitle:|inurl:|-inurl:|-intitle:|-site:|filetype:|title:|company:|school:|current)$/.test(part)) return <strong key={i} className="text-indigo-400 drop-shadow-sm">{part}</strong>;
+        if (part.startsWith('"') && part.endsWith('"') && part.length > 1) return <span key={i} className="text-emerald-400">{part}</span>;
+        return <span key={i} className="text-slate-200">{part}</span>;
+      });
+    };
+
+    function App() {
+      // Persisted State Initialization (Hardened against iframe security errors)
+      const loadState = (key, defaultVal) => {
+        try { 
+          const saved = localStorage.getItem(key); 
+          return saved ? JSON.parse(saved) : defaultVal; 
+        }
+        catch(e) { return defaultVal; }
+      };
+
+      const [mode, setMode] = useState(() => loadState('bb-mode', 'General')); 
+      const [tags, setTags] = useState(() => loadState('bb-tags', EMPTY_TAGS));
+      const [modifiers, setModifiers] = useState(() => loadState('bb-modifiers', EMPTY_MODIFIERS));
+      const [xRayHacks, setXRayHacks] = useState(() => loadState('bb-hacks', EMPTY_HACKS));
+      
+      const [isCopied, setIsCopied] = useState(false);
+      const [isDownloaded, setIsDownloaded] = useState(false);
+      const [saveStatus, setSaveStatus] = useState('Saved');
+      const [isClearing, setIsClearing] = useState(false);
+
+      // Auto-save logic (Hardened)
+      useEffect(() => {
+        try {
+          setSaveStatus('Saving...');
+          localStorage.setItem('bb-mode', JSON.stringify(mode));
+          localStorage.setItem('bb-tags', JSON.stringify(tags));
+          localStorage.setItem('bb-modifiers', JSON.stringify(modifiers));
+          localStorage.setItem('bb-hacks', JSON.stringify(xRayHacks));
+          const timer = setTimeout(() => setSaveStatus('Saved locally'), 500);
+          return () => clearTimeout(timer);
+        } catch(e) {
+          setSaveStatus('Storage disabled');
+        }
+      }, [mode, tags, modifiers, xRayHacks]);
+
+      // Safely clear without window.confirm (blocked by iframes)
+      const clearAll = () => {
+        if (isClearing) {
+          setTags({ jobTitles: [], locations: [], schools: [], mustHaves: [], niceHaves: [], companies: [], exclude: [] });
+          setModifiers({ openToWork: false, relocation: false, contactInfo: false, meetTheTeam: false, orgCharts: false, diversity: false, clearance: false });
+          setXRayHacks({ currentCompany: false, minTenure: '', maxTenure: '', language: '', graduation: '' });
+          setIsClearing(false);
+        } else {
+          setIsClearing(true);
+          setTimeout(() => setIsClearing(false), 3000); // Auto-reset confirmation
+        }
+      };
+
+      const generatedString = useMemo(() => {
+        const formatTagsForString = (tagsArray, prefix = '', isCompany = false) => {
+          return tagsArray.map(tag => {
+            let formatted = tag;
+            if (formatted.includes(' ') && !formatted.startsWith('"') && !formatted.endsWith('"')) formatted = `"${formatted}"`;
+            if (isCompany && mode === 'XRay' && xRayHacks.currentCompany) return `"current * * ${tag.replace(/"/g, '')}"`; 
+            return prefix ? `${prefix}${formatted}` : formatted;
+          });
+        };
+
+        let parts = [];
+        const andOp = (mode === 'General' || mode === 'Native') ? ' AND ' : ' ';
+
+        if (mode === 'XRay') parts.push('site:linkedin.com/in');
+        else if (mode === 'Resumes') parts.push('(intitle:resume OR inurl:resume OR intitle:cv OR inurl:cv) (filetype:doc OR filetype:docx OR filetype:pdf OR filetype:rtf)');
+        else if (mode === 'Cloud') parts.push('(site:docs.google.com/spreadsheets/ OR site:drive.google.com/file/ OR filetype:xls OR filetype:csv)');
+
+        const titlePref = mode === 'Native' ? 'title:' : '';
+        const compPref = mode === 'Native' ? 'company:' : '';
+        const schPref = mode === 'Native' ? 'school:' : '';
+
+        const titles = formatTagsForString(tags.jobTitles, titlePref);
+        if (titles.length) parts.push(titles.length === 1 ? titles[0] : `(${titles.join(' OR ')})`);
+
+        const comps = formatTagsForString(tags.companies, compPref, true);
+        if (comps.length) parts.push(comps.length === 1 ? comps[0] : `(${comps.join(' OR ')})`);
+
+        const schools = formatTagsForString(tags.schools, schPref);
+        if (schools.length) parts.push(schools.length === 1 ? schools[0] : `(${schools.join(' OR ')})`);
+
+        const must = formatTagsForString(tags.mustHaves);
+        if (must.length) parts.push(must.join(andOp));
+
+        const nice = formatTagsForString(tags.niceHaves);
+        if (nice.length) parts.push(nice.length === 1 ? nice[0] : `(${nice.join(' OR ')})`);
+
+        const locs = formatTagsForString(tags.locations);
+        if (locs.length) parts.push(locs.length === 1 ? locs[0] : `(${locs.join(' OR ')})`);
+
+        // Modifiers
+        if (modifiers.openToWork) {
+          if (mode === 'Native') parts.push('("looking for position" OR "open to" OR "seeking new" OR "new opportunities")');
+          else parts.push('("looking for position"|"open to"|"I am seeking new"|"in search of"|"seeking job"|"unemployed"|"new opportunities"|"available for"|"actively seeking"|"looking for")');
+        }
+        if (modifiers.relocation) parts.push('("relocation to" OR "open * relocation" OR "willing * move" OR "will * relocate" OR "ready * relocate")');
+        if (modifiers.contactInfo) {
+          if (mode === 'Native') parts.push('("email me" OR "call me" OR tel OR mobile OR gmail)');
+          else parts.push('("email * * com|net|org" OR "email me on * *"|"email me at * *" OR "Call me on * *" OR tel|mob|mobile|phone|Telephone)');
+        }
+        if (modifiers.meetTheTeam) parts.push('(inurl:"meet our team" OR inurl:team OR intitle:"our team" OR intitle:staff OR intitle:leadership OR "Staff Directory")');
+        if (modifiers.orgCharts) parts.push('("organizational chart" OR "organization chart" OR "org chart")');
+        if (modifiers.diversity) parts.push('(diversity OR "employee resource group" OR ERG OR "women in tech" OR "black in tech" OR NSBE OR SHPE OR SWE OR "Hispanic Professional")');
+        if (modifiers.clearance) parts.push('("top secret" OR "TS/SCI" OR "security clearance" OR "cleared professional" OR polygraph)');
+
+        // X-Ray Hacks
+        if (mode === 'XRay') {
+          if (xRayHacks.minTenure || xRayHacks.maxTenure) parts.push(`"present ${xRayHacks.minTenure || '1'}..${xRayHacks.maxTenure || '10'} years"`);
+          if (xRayHacks.language) parts.push(`("${xRayHacks.language.trim()} * * bilingual" OR "${xRayHacks.language.trim()} * * native" OR "${xRayHacks.language.trim()} * * professional proficiency" OR "${xRayHacks.language.trim()} native")`);
+          if (xRayHacks.graduation) parts.push(`("${xRayHacks.graduation.trim()} * expected graduation" OR "${xRayHacks.graduation.trim()} expected graduation")`);
+        }
+
+        if (mode === 'Cloud' && parts.length > 1) parts.push('(contacts OR participants OR directory OR registrants OR attendees OR attendee OR "List of *")');
+
+        let finalString = parts.join(andOp);
+        let exclusions = formatTagsForString(tags.exclude);
+        
+        if ((mode === 'XRay' || mode === 'Native') && !exclusions.some(ex => ex.toLowerCase().includes('recruiter'))) exclusions.push('recruiter');
+
+        if (exclusions.length > 0) {
+          if (mode === 'Native') finalString += finalString ? ` NOT ${exclusions.join(' NOT ')}` : `NOT ${exclusions.join(' NOT ')}`;
+          else {
+            const excludeString = exclusions.map(ex => `-${ex}`).join(' ');
+            finalString = finalString ? `${finalString} ${excludeString}` : excludeString;
+          }
+        }
+
+        if (mode === 'XRay' && finalString) finalString += ' -inurl:(profiles|jobs|help|dir|groups|pulse|company|posts)';
+        else if (mode === 'Resumes' && finalString) finalString += ' -jobs -job -sample -template -careers -example -"resume writing"';
+        else if (mode === 'Cloud' && finalString) finalString += ' -example -sample -samples -jobs';
+
+        return finalString.replace(/\s+/g, ' ').trim();
+      }, [mode, tags, modifiers, xRayHacks]);
+
+      const wordCount = generatedString.split(/\s+/).filter(Boolean).length;
+      const isStringValid = generatedString.length > 0 && wordCount > (mode === 'XRay' || mode === 'Cloud' || mode === 'Resumes' ? 1 : 0);
+      const hitsGoogleLimit = (mode === 'XRay' || mode === 'Cloud' || mode === 'Resumes' || mode === 'General') && wordCount > 32;
+
+      // Safe Copy Fallback for secure environments/iframes
+      const handleCopy = async () => {
+        if (!isStringValid) return;
+        
+        const triggerCopied = () => {
+          setIsCopied(true);
+          setTimeout(() => setIsCopied(false), 2000);
+        };
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(generatedString);
+            triggerCopied();
+            return;
+          }
+        } catch (err) {
+          console.warn('Clipboard API failed, trying fallback.', err);
+        }
+
+        // Fallback
+        const textArea = document.createElement("textarea");
+        textArea.value = generatedString;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        try { 
+          document.execCommand('copy'); 
+          triggerCopied();
+        } 
+        catch (e) { console.error('Fallback copy failed', e); }
+        document.body.removeChild(textArea);
+      };
+
+      const handleDownload = () => {
+        if (!isStringValid) return;
+        const blob = new Blob([generatedString], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `boolean-search-${new Date().toISOString().split('T')[0]}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setIsDownloaded(true);
+        setTimeout(() => setIsDownloaded(false), 2000);
+      };
+
+      const handleSearch = () => {
+        if (!isStringValid) return;
+        const searchUrl = mode === 'Native' 
+          ? `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(generatedString)}`
+          : `https://www.google.com/search?q=${encodeURIComponent(generatedString)}`;
+        window.open(searchUrl, '_blank');
+      };
+
+      return (
+        <div className="min-h-screen py-8 px-4 md:px-8 flex justify-center text-slate-800 bg-slate-100" 
+             style={{ backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)', backgroundSize: '24px 24px' }}>
+          
+          <div className="w-full max-w-[1300px] bg-[#f8fafc] p-6 md:p-8 lg:p-10 rounded-[2rem] shadow-2xl border border-white flex flex-col mb-16 relative">
+            
+            {/* Header Box */}
+            <div className="w-full mb-8 h-[140px] rounded-3xl bg-gradient-to-br from-blue-900 via-blue-700 to-indigo-800 flex items-center justify-center relative overflow-hidden shadow-xl">
+               <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
+               <div className="absolute -right-20 -top-20 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl"></div>
+               <div className="z-10 text-center px-4 flex flex-col items-center">
+                 <div className="bg-white/10 p-3 rounded-2xl backdrop-blur-sm mb-3 shadow-inner">
+                    <Globe className="w-8 h-8 text-white/90" />
+                 </div>
+                 <p className="text-white font-black tracking-[0.2em] uppercase text-xs md:text-sm drop-shadow-md opacity-90">Advanced Sourcing Engine</p>
+               </div>
+            </div>
+
+            {/* Title & Utilities */}
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
+              <div>
+                <h1 className="text-[28px] md:text-[36px] font-extrabold text-slate-800 tracking-tight flex items-center gap-3">
+                  Boolean Builder <span className="text-blue-600 text-lg md:text-xl font-black bg-blue-100 px-3 py-1 rounded-xl shadow-sm border border-blue-200">PRO</span>
+                </h1>
+                <p className="text-slate-500 font-medium mt-2 flex items-center gap-2 text-sm">
+                  <span className={`flex items-center gap-1.5 ${saveStatus === 'Saved locally' ? 'text-emerald-600' : 'text-slate-400 animate-pulse-subtle'}`}>
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {saveStatus}
+                  </span>
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button onClick={clearAll} className={`px-4 py-2.5 font-bold text-[13px] rounded-xl border shadow-sm transition-all flex items-center gap-2 ${isClearing ? 'bg-red-600 text-white border-red-600 hover:bg-red-700' : 'bg-white text-slate-600 border-slate-200 hover:text-red-600 hover:bg-red-50'}`}>
+                  <Trash2 className="w-4 h-4" /> {isClearing ? 'Click to Confirm Clear' : 'Clear Canvas'}
+                </button>
+              </div>
+            </div>
+
+            {/* Strategy Selector */}
+            <div className="bg-white p-2 md:p-3 rounded-2xl border border-slate-200 shadow-sm mb-10 overflow-x-auto">
+              <div className="flex items-center min-w-max gap-2">
+                {[
+                  { id: 'General', label: 'General Google', icon: Globe },
+                  { id: 'Native', label: 'LinkedIn Native', icon: UserSearch },
+                  { id: 'XRay', label: 'LinkedIn X-Ray', icon: Search },
+                  { id: 'Resumes', label: 'Resumes & CVs', icon: FileText },
+                  { id: 'Cloud', label: 'Lists & Directories', icon: Cloud }
+                ].map((m) => (
+                  <button 
+                    key={m.id} onClick={() => setMode(m.id)}
+                    className={`flex-1 flex items-center justify-center gap-2 px-4 md:px-5 py-3 rounded-xl transition-all font-bold text-[13px] md:text-[14px] focus:outline-none ${
+                      mode === m.id 
+                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 transform scale-[1.02]' 
+                        : 'bg-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+                    }`}
+                  >
+                    <m.icon className={`w-[18px] h-[18px] ${mode === m.id ? 'text-white' : 'text-slate-400'}`} />
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+              
+              {/* LEFT: CRITERIA */}
+              <div className="xl:col-span-8 flex flex-col gap-6">
+                
+                {/* Logic Blocks */}
+                <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                  <h2 className="text-[15px] font-extrabold text-slate-800 uppercase tracking-wider mb-5 flex items-center gap-3">
+                    <span className="bg-gradient-to-br from-blue-500 to-blue-700 text-white w-7 h-7 rounded-lg flex items-center justify-center text-xs shadow-inner">1</span> 
+                    Core Criteria
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <TagInput category="jobTitles" label="Job Titles" icon={Briefcase} operatorText="OR" tags={tags} setTags={setTags} themeClasses={THEMES.jobTitles} placeholder={mode === 'Native' ? "e.g. Developer (Applies title:)" : "e.g. Developer"} />
+                    <TagInput category="locations" label="Locations" icon={MapPin} operatorText="OR" tags={tags} setTags={setTags} themeClasses={THEMES.locations} placeholder={mode === 'Resumes' ? "e.g. London, Area Code 415" : "e.g. London"} />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <TagInput category="mustHaves" label="Must-Have Skills" icon={Code} operatorText="AND" tags={tags} setTags={setTags} themeClasses={THEMES.mustHaves} placeholder="Deal Breakers (e.g. Java)" />
+                    <TagInput category="niceHaves" label="Teachable Skills" icon={Target} operatorText="OR" tags={tags} setTags={setTags} themeClasses={THEMES.niceHaves} placeholder="Nice-to-Haves (e.g. AWS)" />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <TagInput category="companies" label="Target Companies" icon={Building} operatorText="OR" tags={tags} setTags={setTags} themeClasses={THEMES.companies} placeholder={mode === 'Native' ? 'e.g. IBM (Applies company:)' : 'e.g. Microsoft'} extraUI={mode === 'XRay' && (
+                      <label className="flex items-center gap-2 text-[12px] font-bold text-indigo-700 cursor-pointer select-none bg-indigo-50/80 px-3 py-2.5 rounded-lg border border-indigo-100 hover:bg-indigo-100 transition-colors">
+                        <input type="checkbox" checked={xRayHacks.currentCompany} onChange={(e) => setXRayHacks(p => ({...p, currentCompany: e.target.checked}))} className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4" />
+                        Apply Strict "Current Company Only"
+                      </label>
+                    )} />
+                    <TagInput category="schools" label="Target Schools" icon={LibraryBig} operatorText="OR" tags={tags} setTags={setTags} themeClasses={THEMES.schools} placeholder={mode === 'Native' ? "e.g. Harvard (Applies school:)" : "e.g. Harvard"} />
+                  </div>
+                </div>
+
+                {/* Power Ups */}
+                <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 shadow-sm">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between mb-5 gap-4">
+                    <h2 className="text-[15px] font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-3">
+                      <span className="bg-gradient-to-br from-indigo-500 to-indigo-700 text-white w-7 h-7 rounded-lg flex items-center justify-center text-xs shadow-inner">2</span> 
+                      Sourcing Power-Ups
+                    </h2>
+                    <div className="w-full md:w-1/2 lg:w-1/3">
+                      <TagInput category="exclude" label="Anti-Persona" icon={Ban} operatorText={mode === 'Native' ? 'NOT' : '-'} tags={tags} setTags={setTags} themeClasses={THEMES.exclude} placeholder="Exclude terms" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      { id: 'openToWork', label: 'Open to Work', desc: 'Active job seekers', icon: UserPlus },
+                      { id: 'relocation', label: 'Relocating', desc: 'Willing to move', icon: Plane },
+                      { id: 'contactInfo', label: 'Contact Info', desc: 'Email/Phone footprints', icon: Contact },
+                      { id: 'meetTheTeam', label: 'Meet Our Team', desc: 'Hidden org pages', icon: Users },
+                      { id: 'orgCharts', label: 'Org Charts', desc: 'Company hierarchies', icon: Network },
+                      { id: 'diversity', label: 'Diversity & ERG', desc: 'Inclusive hiring', icon: Heart },
+                      { id: 'clearance', label: 'Clearance', desc: 'Security cleared', icon: Shield }
+                    ].map((mod) => (
+                      <button key={mod.id} onClick={() => setModifiers(p => ({ ...p, [mod.id]: !p[mod.id] }))} className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all duration-200 ${modifiers[mod.id] ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-600/20 transform scale-[1.02]' : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30'}`}>
+                        <div className={`p-2 rounded-lg ${modifiers[mod.id] ? 'bg-white/20' : 'bg-slate-100'}`}>
+                           <mod.icon className={`w-4 h-4 ${modifiers[mod.id] ? 'text-white' : 'text-slate-500'}`} />
+                        </div>
+                        <div>
+                          <div className={`font-extrabold text-[13px] tracking-tight ${modifiers[mod.id] ? 'text-white' : 'text-slate-700'}`}>{mod.label}</div>
+                          <div className={`text-[11px] leading-tight font-medium ${modifiers[mod.id] ? 'text-indigo-200' : 'text-slate-500'}`}>{mod.desc}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* X-Ray Hacks */}
+                {mode === 'XRay' && (
+                  <div className="bg-indigo-50/50 border-2 border-indigo-100 rounded-2xl p-6 shadow-sm">
+                     <h2 className="text-[15px] font-extrabold text-indigo-900 uppercase tracking-wider mb-5 flex items-center gap-3">
+                      <span className="bg-gradient-to-br from-indigo-600 to-indigo-800 text-white w-7 h-7 rounded-lg flex items-center justify-center text-xs shadow-inner">3</span> 
+                      X-Ray Secret Hacks
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm hover:border-indigo-300 transition-colors">
+                        <label className="text-[12px] font-bold text-indigo-800 flex items-center gap-2 mb-3"><Clock className="w-4 h-4 text-indigo-500" /> Current Job Tenure</label>
+                        <div className="flex gap-2">
+                          <input type="number" placeholder="Min Yrs" value={xRayHacks.minTenure} onChange={e => setXRayHacks(p=>({...p, minTenure: e.target.value}))} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium" />
+                          <input type="number" placeholder="Max Yrs" value={xRayHacks.maxTenure} onChange={e => setXRayHacks(p=>({...p, maxTenure: e.target.value}))} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium" />
+                        </div>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm hover:border-indigo-300 transition-colors">
+                        <label className="text-[12px] font-bold text-indigo-800 flex items-center gap-2 mb-3"><MessageCircle className="w-4 h-4 text-indigo-500" /> Language Speaker</label>
+                        <input type="text" placeholder="e.g. Spanish" value={xRayHacks.language} onChange={e => setXRayHacks(p=>({...p, language: e.target.value}))} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium" />
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm hover:border-indigo-300 transition-colors">
+                        <label className="text-[12px] font-bold text-indigo-800 flex items-center gap-2 mb-3"><GraduationCap className="w-4 h-4 text-indigo-500" /> Exp. Graduation</label>
+                        <input type="number" placeholder="Year (e.g. 2025)" value={xRayHacks.graduation} onChange={e => setXRayHacks(p=>({...p, graduation: e.target.value}))} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT: OUTPUT */}
+              <div className="xl:col-span-4 flex flex-col h-full relative">
+                <div className="bg-[#1e293b] rounded-3xl p-6 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] flex flex-col xl:sticky xl:top-8 flex-grow border border-slate-700/50">
+                  
+                  <div className="flex justify-between items-end mb-5 border-b border-slate-700/80 pb-5">
+                    <div className="font-black text-white uppercase tracking-widest text-[15px] flex items-center gap-3">
+                      <div className="bg-blue-500/20 p-2 rounded-lg">
+                        <Code className="w-5 h-5 text-blue-400" />
+                      </div> 
+                      Output
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Word Count</div>
+                      <div className={`text-[14px] font-black px-3 py-1 rounded-md shadow-inner ${hitsGoogleLimit ? 'bg-red-900/50 text-red-400' : 'bg-slate-900 text-emerald-400'}`}>
+                        {wordCount} {hitsGoogleLimit && '/ 32 (Google)'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-[#0f172a] border border-slate-700/50 rounded-2xl p-6 min-h-[300px] max-h-[450px] overflow-y-auto custom-scrollbar mb-6 relative shadow-inner">
+                    {isStringValid ? (
+                      <p className="font-mono text-[14px] text-slate-300 break-words leading-[2] select-all tracking-tight">
+                        {renderHighlightedString(generatedString)}
+                      </p>
+                    ) : (
+                      <div className="h-full flex flex-col items-center justify-center opacity-30 mt-12">
+                        <div className="bg-slate-800 p-4 rounded-full mb-4">
+                          <Code className="w-10 h-10 text-slate-400" />
+                        </div>
+                        <p className="font-mono text-sm text-center font-semibold">Awaiting your criteria...</p>
+                        <p className="text-xs text-center mt-2 text-slate-500 font-sans max-w-[200px]">Add job titles, locations, or skills to build your query.</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {hitsGoogleLimit && (
+                    <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-4 flex items-start gap-3 mb-6 animate-pulse-subtle">
+                      <AlertTriangle className="w-5 h-5 text-red-400 mt-0.5 shrink-0" />
+                      <div>
+                        <p className="text-[13px] text-red-300 leading-snug font-bold mb-1">Google Limit Warning</p>
+                        <p className="text-[11px] text-red-400/80 leading-snug">Google restricts queries to 32 keywords. Portions of this string might be ignored by the search engine.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-3 mt-auto pt-2">
+                    <div className="grid grid-cols-2 gap-3">
+                      <button 
+                        onClick={handleCopy} disabled={!isStringValid}
+                        className={`w-full py-3.5 rounded-xl font-bold text-[13px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${!isStringValid ? 'bg-slate-800 text-slate-600 cursor-not-allowed' : isCopied ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-slate-700 text-white hover:bg-slate-600 shadow-md'}`}
+                      >
+                        {isCopied ? <Check className="w-[16px] h-[16px]" strokeWidth={3} /> : <Copy className="w-[16px] h-[16px]" />}
+                        {isCopied ? 'Copied!' : 'Copy'}
+                      </button>
+                      
+                      <button 
+                        onClick={handleDownload} disabled={!isStringValid}
+                        className={`w-full py-3.5 rounded-xl font-bold text-[13px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${!isStringValid ? 'bg-slate-800 text-slate-600 cursor-not-allowed' : isDownloaded ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/20' : 'bg-slate-700 text-white hover:bg-slate-600 shadow-md'}`}
+                      >
+                        {isDownloaded ? <Check className="w-[16px] h-[16px]" strokeWidth={3} /> : <Download className="w-[16px] h-[16px]" />}
+                        TXT
+                      </button>
+                    </div>
+
+                    <button 
+                      onClick={handleSearch} disabled={!isStringValid}
+                      className={`w-full py-4 rounded-xl font-black text-[14px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all mt-1 ${!isStringValid ? 'bg-slate-800/50 text-slate-600 border border-slate-700 cursor-not-allowed' : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-500/25 transform hover:-translate-y-0.5'}`}
+                    >
+                      <Search className="w-[18px] h-[18px]" strokeWidth={2.5} /> 
+                      {mode === 'Native' ? 'Open in LinkedIn' : 'Run Google Search'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Initialize React app
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+
